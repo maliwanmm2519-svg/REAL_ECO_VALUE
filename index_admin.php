@@ -7,6 +7,10 @@ if (($_SESSION['role'] ?? '') !== 'admin') {
 }
 include("config.php");
 
+// นับจำนวนคำขอสมัครสมาชิก
+$sql_count = "SELECT COUNT(*) FROM submit_user";
+$count = $conn->query($sql_count)->fetchColumn();
+
 $id = $_GET['id'] ?? '';
 if($id == ''){
     $sql = "SELECT * FROM table_menu WHERE menu_status = 'on' ORDER BY menu_id ASC LIMIT 1";
@@ -67,12 +71,17 @@ $row = $res->fetch();
                 class="d-block text-decoration-none p-3 mb-2 rounded <?php echo ($row && $row['menu_id'] == $arr['menu_id']) ? 'active' : ''; ?>"
                 style="color: #334155;">
                 <?php echo htmlspecialchars($arr['menu_name']); ?>
+
+                <?php if($arr['link'] == 'page_submit_user.php' && $count > 0) : ?>
+                    <span class="badge bg-danger rounded-pill"><?php echo $count; ?></span>
+                <?php endif; ?>
+
                 </a>
             <?php endwhile; ?>
         </aside>
 
         <!-- CONTENT : พื้นที่แสดงหน้าด้านขวา -->
-        <main class="flex-grow-1 bg-light" style="min-width: 0;">
+        <main class="flex-grow-1 bg-light rounded-4 overflow-hidden" style="min-width: 0;">
             <?php if($row) : ?>
                 <iframe src="<?php echo htmlspecialchars($row['link']); ?>"
                         class="d-block w-100 h-100 border-0"
