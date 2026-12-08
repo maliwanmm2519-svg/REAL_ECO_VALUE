@@ -72,7 +72,7 @@ $row = $res->fetch();
         </aside>
 
         <!-- CONTENT : พื้นที่แสดงหน้าด้านขวา -->
-        <main class="flex-grow-1 bg-light" style="min-width: 0;">
+        <main class="flex-grow-1 bg-light rounded-4 overflow-hidden" style="min-width: 0;">
             <?php if($row) : ?>
                 <iframe src="<?php echo htmlspecialchars($row['link']); ?>"
                         class="d-block w-100 h-100 border-0"
