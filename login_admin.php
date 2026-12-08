@@ -1,113 +1,95 @@
 <?php
+
 session_start();
+if (($_SESSION['role'] ?? '') !== 'admin') {
+    header('Location: login_admin.php');
+    exit;
+}
 include("config.php");
 
-if(isset($_POST['login'])){
-    if($_POST['username']){
-        $stmt = $conn->prepare("SELECT * FROM user WHERE username = :un AND password = :pa AND role = 'admin'");
-        $stmt->execute([
-            ':un' => trim($_POST['username']),
-            ':pa' => trim($_POST['password'])
-        ]);
-        $row = $stmt->fetch();
+// นับจำนวนคำขอสมัครสมาชิก
+$sql_count = "SELECT COUNT(*) FROM submit_user";
+$count = $conn->query($sql_count)->fetchColumn();
 
-        if($row){
-            $_SESSION['id'] = $row['id'];
-            $_SESSION['admin_user'] = $row['username'];
-            $_SESSION['role'] = 'admin';
-            header("Location:index_admin.php");
-            exit();
-        }
-    }
-    echo "<script>alert('ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกค้อง กรุณาลองใหม่อีกครั้ง!!');
-    window.location='login_admin.php';
-    </script>";
-    exit();
+$id = $_GET['id'] ?? '';
+if($id == ''){
+    $sql = "SELECT * FROM table_menu WHERE menu_status = 'on' ORDER BY menu_id ASC LIMIT 1";
+    $res = $conn->query($sql);
+}else{
+    $sql = "SELECT * FROM table_menu WHERE menu_id = ? AND menu_status = 'on'";
+    $res = $conn->prepare($sql);
+    $res->execute([$id]);
 }
+$row = $res->fetch();
 ?>
 <!DOCTYPE html>
-<html lang="en">
+<html lang="th">
 <head>
     <meta charset="UTF-8">
-    <title>Login Admin</title>
-    <link href="bootstrap/css/bootstrap.min.css" rel="stylesheet">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ECO VALUE</title>
+    <link rel="stylesheet" href="bootstrap/css/bootstrap.min.css">
+
     <style>
-        body{
+    /* เอฟเฟกต์กระจก */
+    .glass {
+        background: rgba(255, 255, 255, 0.65);
+        backdrop-filter: blur(20px);
+        border: 1px solid rgba(255, 255, 255, 0.9);
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    }
 
-        }
-        .container{
-            background-position: center;
-            margin-top: 60px;
-            padding: 35px;
-        }
-        .card{
-            margin-top: 40px;
-            box-shadow: 0 12px 20px rgba(0, 162, 190, 0.84);
-            height: 50vh;
-        }
-        h1{
-            font-size: 45px;
-            color: #005780;
-            margin-top: 17px;
-        }
-        .input-box{
-            width: 85%;
-            height: 35px;
-            border-radius: 5px;
-        }
-        .btn-anim{
-  transition: transform 0.18s ease; 
-  box-shadow: 0.18s ease; 
-  background: 0.18s ease;
- }
- .btn-anim:hover{
-  color: #fff;
-  transform: translateY(-4px);
-  filter: brightness(1.1);
-  box-shadow: 0 2px 8px rgba(155, 226, 190, 0.72);
- }
- .btn-anim:active{
-  transform: scale(0.97);
-  color: #fff;
- }
-
-        
+    /* สีเมื่อเลือกเมนู */
+    .sidebar a:hover,
+    .sidebar a.active {
+        background-color: #dcebe5;
+    }
     </style>
 </head>
-<body>
-    <div class="container py-4" style="max-width: 30%;">
-        <div class="row justify-content-center">
-            <div class="card shadow p-4">
-                <center><h1>ADMIN SYSTEM</h1></center>
 
-        <form action="" method="POST" autocomplete="off">
-            <center>
-            <div class="mb-4">
-                <label for="username" class="col-2 col-form-label"></label>
-                <div class="mb-6">
-                <input class="input-box" type="text" name="username" placeholder="Username" required>
-                </div>
-            </div>
+<body class="d-flex flex-column vh-100 w-100 m-0 p-2 overflow-hidden" style="background: linear-gradient(135deg, #e2e8f0, #f8fafc, #dce9e5);">
 
-             <div class="mb-4">
-                <label for="password" class="col-2 col-form-label"></label>
-                <div class="mb-6">
-                <input class="input-box" type="password" name="password" placeholder="Password" required>
-                </div>
-            </div>
-
-            <div class="mb-4">
-                <label for="submit" class="col-2 col-form-label"></label>
-                <div class="mb-8">
-                <input class="btn-solid btn-anim" style="background: #247ca5;" type="submit" name="login" value="เข้าสู่ระบบ">
-                <a href="forgot_password.php" class="btn-solid btn-anim" style="background: #ced8dd;">ลืมรหัสผ่าน</a>
-                </div>
-            </div>
-
-            </center>
-        </form>
-            </div>
+    <header class="glass d-flex justify-content-between align-items-center text-dark px-3 flex-shrink-0 rounded-4 mb-3" style="height: 65px; z-index: 2;">
+        <h2 class="m-0">ECO VALUE</h2>
+        <div class="d-flex align-items-center gap-3">
+            <span>Admin</span>
+            <a href="logout.php" class="btn btn-light">ออกจากระบบ</a>
         </div>
+    </header>
+
+    <div class="d-flex flex-grow-1" style="min-height: 0;">
+
+        <aside class="glass sidebar text-dark p-3 flex-shrink-0 rounded-4 me-3" style="width: 230px; overflow-y: auto;">
+            <center><h6 class="text-secondary fw-bold mb-3">WORKSPACE</h6></center>
+            <hr>
+
+            <?php
+            $sql = "SELECT * FROM table_menu WHERE menu_status = 'on' ORDER BY menu_id ASC";
+            $res = $conn->query($sql);
+            while($arr = $res->fetch()) : ?>
+                <a href="index_admin.php?id=<?php echo $arr['menu_id']; ?>"
+                class="d-block text-decoration-none p-3 mb-2 rounded <?php echo ($row && $row['menu_id'] == $arr['menu_id']) ? 'active' : ''; ?>"
+                style="color: #334155;">
+                <?php echo htmlspecialchars($arr['menu_name']); ?>
+
+                <?php if($arr['link'] == 'page_submit_user.php' && $count > 0) : ?>
+                    <span class="badge bg-danger rounded-pill"><?php echo $count; ?></span>
+                <?php endif; ?>
+
+                </a>
+            <?php endwhile; ?>
+        </aside>
+
+        <!-- CONTENT : พื้นที่แสดงหน้าด้านขวา -->
+        <main class="flex-grow-1 bg-light" style="min-width: 0;">
+            <?php if($row) : ?>
+                <iframe src="<?php echo htmlspecialchars($row['link']); ?>"
+                        class="d-block w-100 h-100 border-0"
+                        title="Content">
+                </iframe>
+            <?php endif; ?>
+        </main>
+
     </div>
 </body>
 </html>
