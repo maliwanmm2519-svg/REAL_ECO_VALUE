@@ -32,7 +32,7 @@ if($material) {
         $stmt_update->execute([$new_weight, $id]);
 
         // บันทึกประวัติ
-        $sql_log = "INSERT INTO material_log (material_id, admin_id, action, weight) VALUES (?, ?, ?, ?)";
+        $sql_log = "INSERT INTO material_log (material_name, username, action, weight) VALUES (?, ?, ?, ?)";
         $stmt_log = $conn->prepare($sql_log);
         $stmt_log->execute([$id, $admin_id, $action, $amount]);
 
@@ -51,7 +51,7 @@ if($material) {
             $stmt_update->execute([$new_weight, $id]);
 
             // บันทึกประวัติ
-            $sql_log = "INSERT INTO material_log (material_id, admin_id, action, weight) VALUES (?, ?, ?, ?)";
+            $sql_log = "INSERT INTO material_log (material_name, username, action, weight) VALUES (?, ?, ?, ?)";
             $stmt_log = $conn->prepare($sql_log);
             $stmt_log->execute([$id, $admin_id, $action, $amount]);
 
