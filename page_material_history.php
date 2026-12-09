@@ -6,7 +6,7 @@ if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'admin') {
     exit();
 }
 include("config.php");
-$sql = "SELECT * FROM history_log ORDER BY id DESC";
+$sql = "SELECT * FROM material_log ORDER BY id DESC";
 $result = $conn->query($sql);
 
 // ดึงประเภทของเก่า
